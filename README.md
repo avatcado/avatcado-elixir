@@ -1,5 +1,7 @@
 # Avatcado for Elixir
 
+<img src="https://www.avatcado.com/logo-512.png" width="64" height="64" alt="" />
+
 [![CI](https://github.com/avatcado/avatcado-elixir/actions/workflows/ci.yml/badge.svg)](https://github.com/avatcado/avatcado-elixir/actions/workflows/ci.yml)
 [![Elixir](https://img.shields.io/badge/Elixir-1.19%2B-674A8E)](https://elixir-lang.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
