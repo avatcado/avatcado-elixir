@@ -30,7 +30,7 @@ The example also processes one signed event twice. Its [receiver](examples/check
 
 ## Install
 
-The first Hex release is still a candidate. Use the [local packaging instructions](CONTRIBUTING.md) until the public package has been verified. After release, add `{:avatcado, "~> 0.1.0"}` to the dependencies in `mix.exs` and run `mix deps.get`.
+Add `{:avatcado, "~> 0.1.0"}` to the dependencies in `mix.exs` and run `mix deps.get`.
 
 ## Make your first test request
 

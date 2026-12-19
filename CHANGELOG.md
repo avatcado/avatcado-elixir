@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0
+
 ### Added
 
 * An immutable Elixir client covering VAT and GST, EORI, rates and webhook management.
