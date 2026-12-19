@@ -1,0 +1,63 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Elixir ${{ matrix.elixir }} on OTP ${{ matrix.otp }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - elixir: "1.19.7"
+            otp: "28.5.0.9"
+          - elixir: "1.20.5"
+            otp: "28.5.0.9"
+          - elixir: "1.20.5"
+            otp: "29.2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          elixir-version: ${{ matrix.elixir }}
+          otp-version: ${{ matrix.otp }}
+          version-type: strict
+          install-hex: false
+          install-rebar: false
+      - name: Install Hex
+        run: mix local.hex 2.8.0 --force
+      - name: Check negative cases
+        run: python3 scripts/test_gates.py
+      - name: Verify the package in a clean application
+        run: python3 scripts/verify_package.py --out "$RUNNER_TEMP/dist"
+      - name: Identify the verified distribution
+        if: matrix.otp == '29.2'
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=("$RUNNER_TEMP"/dist/*.tar)
+          [[ ${#files[@]} == 1 && -f "${files[0]}" && ! -L "${files[0]}" ]]
+          file="${files[0]}"
+          name=$(basename "$file")
+          [[ "$name" =~ ^avatcado-[0-9]+\.[0-9]+\.[0-9]+\.tar$ ]]
+          echo "file=$name" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum "$file" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: matrix.otp == '29.2'
+        with:
+          name: candidate-${{ github.sha }}-${{ steps.package.outputs.digest }}-${{ steps.package.outputs.file }}
+          path: ${{ runner.temp }}/dist/*.tar
+          if-no-files-found: error
+          retention-days: 7

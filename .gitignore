@@ -1,0 +1,14 @@
+/_build/
+/deps/
+/doc/
+/cover/
+/.build/
+*.tar
+*.beam
+.env
+.env.*
+*.pem
+*.key
+erl_crash.dump
+.DS_Store
+__pycache__/
